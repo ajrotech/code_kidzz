@@ -29,7 +29,7 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { hasError: boole
     return { hasError: true };
   }
   componentDidCatch(error: Error, info: ErrorInfo) {
-    console.error('CodeKidzz app error:', error, info);
+    console.error(`${CONTACT.brand} app error:`, error, info);
   }
   render() {
     if (this.state.hasError) {
@@ -85,7 +85,7 @@ function AppShell() {
           }}
           role="button"
           tabIndex={0}
-          aria-label="Go to CodeKidzz home"
+          aria-label={`Go to ${CONTACT.brand} home`}
         >
           <img src="/logo.svg" alt={`${CONTACT.brand} logo`} className="brand-logo" />
           <div>

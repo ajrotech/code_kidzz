@@ -1,6 +1,6 @@
 import { FormEvent, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { courses } from '../data';
+import { CONTACT, courses } from '../data';
 import { saveEnrollment, type EnrollmentFormValues } from '../lib/storage';
 
 function buildInitialValues(preselectedCourseId: string | null): EnrollmentFormValues {
@@ -54,10 +54,10 @@ function EnrollmentPage() {
     <div className="page enrollment-page">
       <section className="section auth-split enrollment-split">
         <div className="auth-visual">
-          <img src="/logo.svg" alt="CodeKidzz logo" className="dashboard-logo-large" />
+          <img src="/logo.svg" alt={`${CONTACT.brand} logo`} className="dashboard-logo-large" />
           <div className="welcome-text">
             <span className="role-pill">ENROLL</span>
-            <h2>Welcome to CodeKidzz</h2>
+            <h2>Welcome to {CONTACT.brand}</h2>
             <p>Register your child to start a guided Scratch learning journey.</p>
           </div>
           <ul className="enrollment-benefits">

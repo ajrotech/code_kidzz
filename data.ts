@@ -1,4 +1,4 @@
-// Central content + config for CodeKidzz.
+// Central content + config for KIDEX.
 // CONTACT below is the single place to update real details before launch.
 
 // Theme-matched illustrations, stored locally in /public/images so the site never
@@ -24,7 +24,7 @@ export const VIDEOS = {
 } as const;
 
 export const CONTACT = {
-  brand: 'CodeKidzz',
+  brand: 'KIDEX',
   tagline: 'Future-ready skills, one project at a time.',
   email: 'hello@codekidzz.com',
   phone: '+92 300 0000000',

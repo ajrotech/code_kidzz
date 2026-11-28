@@ -1,4 +1,5 @@
 import { FormEvent, useEffect, useMemo, useState } from 'react';
+import { CONTACT } from '../data';
 import {
   addStudentFromEnrollment,
   AdminRole,
@@ -190,10 +191,10 @@ function AdminLogin({ onLogin }: { onLogin: () => void }) {
   return (
     <section className="section auth-split admin-login-wrap">
       <div className="auth-visual">
-        <img src="/logo.svg" alt="CodeKidzz logo" className="dashboard-logo-large" />
+        <img src="/logo.svg" alt={`${CONTACT.brand} logo`} className="dashboard-logo-large" />
         <div className="welcome-text">
           <span className="role-pill">EMAIL-BASED STAFF ACCESS</span>
-          <h2>CodeKidzz Control Center</h2>
+          <h2>{CONTACT.brand} Control Center</h2>
           <p>Sign in directly with your email and password. Admin and Tutor accounts use the same login flow.</p>
         </div>
       </div>
@@ -589,8 +590,8 @@ function AdminPage({ isAuthed, onLogout }: { isAuthed: boolean; onLogout: () => 
     <div className="admin-shell">
       <aside className="admin-sidebar">
         <div className="admin-sidebar-brand">
-          <img src="/logo.svg" alt="CodeKidzz logo" />
-          <span>CodeKidzz</span>
+          <img src="/logo.svg" alt={`${CONTACT.brand} logo`} />
+          <span>{CONTACT.brand}</span>
         </div>
         <nav className="admin-sidebar-nav">
           {visibleTabs.map((item) => (

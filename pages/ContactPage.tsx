@@ -24,7 +24,7 @@ function ContactPage() {
     <div className="page">
       <section className="section page-intro">
         <span className="eyebrow">Contact</span>
-        <h1>Talk to the CodeKidzz team</h1>
+        <h1>Talk to the {CONTACT.brand} team</h1>
         <p>Use the form below, WhatsApp, or email to reach the team. Schools should use the Schools page instead.</p>
       </section>
 

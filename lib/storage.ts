@@ -2,6 +2,8 @@
 // To upgrade to shared, multi-device storage, connect the optional API in /api
 // (see README) and swap these calls for fetch() calls to those endpoints.
 
+import { CONTACT } from '../data';
+
 export type EnrollmentFormValues = {
   studentName: string;
   parentName: string;
@@ -505,7 +507,7 @@ export async function requestPasswordReset(email: string): Promise<{ ok: true } 
   await sendMessage({
     to: cleanEmail,
     channel: 'Email',
-    subject: 'Reset your CodeKidzz admin password',
+    subject: `Reset your ${CONTACT.brand} admin password`,
     body: `Use this code to reset your password (valid 30 minutes): ${token}`,
   });
 

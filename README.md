@@ -1,4 +1,4 @@
-# CodeKidzz
+# KIDEX
 
 A platform teaching kids ages 6-16 real digital skills — **Scratch programming, AI, robotics, and adaptive learning** — built for parents, kids, and schools.
 
