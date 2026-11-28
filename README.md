@@ -1,79 +1,40 @@
 # KIDEX
 
-A platform teaching kids ages 6-16 real digital skills — **Scratch programming, AI, robotics, and adaptive learning** — built for parents, kids, and schools.
+KIDEX offers live Scratch, AI, and robotics classes for ages 6–16. Parents and schools can submit requests without signing in. Staff use Google sign-in at `/admin` to follow up, record quotes, and manage confirmed students.
 
-## Features
+## Supabase PostgreSQL and Google sign-in
 
-- Home, Services (course catalog with STEM Camps / Personalized Classes filter), Projects, and a standalone Demo-request page (for schools) pages
-- Enrollment form (pre-selects a course via `/enroll?course=<id>`) and a Contact form
-- Admin dashboard (sidebar layout) covering:
-  - Enrollment verification, with bulk approve/contact actions and CSV export
-  - Per-enrollment quote tracking (amount + sent/accepted/declined status)
-  - Student progress tracking, course/schedule/resource management
-  - School inquiries, staff accounts (Admin/Tutor roles)
-  - **Audit log** of every login attempt (success, failure, lockout, account changes)
-  - **Password reset** flow (works today via a logged "Outbox"; one config swap from real email)
-  - Notifications with a real send action (same pluggable Outbox pattern)
-  - Backend connection status indicator
-- Salted password hashing (Web Crypto SHA-256), login rate-limiting (no bypass), code-split admin bundle, error boundary, real 404 page
-- Unit tests (Vitest) for the core auth/data logic + GitHub Actions CI
-- Fully responsive, no external UI framework
+Use Node.js 24 and a dedicated Supabase project. The Prisma migration creates the private `kidex` schema. Leave it out of Supabase's exposed schemas. KIDEX reads and writes its tables through server-side PostgreSQL connections.
 
-## Tech Stack
+1. In Google Cloud, create a Web application OAuth client. Set its authorized redirect URI to the Google callback URL shown by Supabase in **Authentication → Sign In / Providers → Google**, typically `https://<project-ref>.supabase.co/auth/v1/callback`.
+2. Enable Google in Supabase and store the Google client ID and secret there. Set the Supabase Auth Site URL to `https://code-kidz.vercel.app` and add `https://code-kidz.vercel.app/api/auth/google` as an allowed redirect. Add the exact development callback separately when testing a non-production Supabase project. If the Google OAuth app is in Testing, add the staff accounts as test users.
+3. Set `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `APP_ORIGIN=https://code-kidz.vercel.app`, and the PostgreSQL `DATABASE_URL` in the Vercel production environment. Use the Supabase transaction pooler for runtime, with TLS certificate verification. Store the database URL as a sensitive server-only variable. The Google client secret stays in Supabase.
+4. Use Supabase's direct or session-pooler URL for `DIRECT_URL` in the migration environment. Run `npm run db:deploy` against that database. Use a separate privileged credential for migrations and a runtime role limited to the `kidex` schema. If the chosen database already contains KIDEX tables, review its schema and migration history before applying the initial migration.
+5. Run `npm run staff:create` with `KIDEX_STAFF_NAME` and the staff member's exact Google account email in `KIDEX_STAFF_EMAIL`. The role defaults to `ADMIN`. Set `KIDEX_STAFF_ROLE=TUTOR` for read-only access to student progress. The first successful login binds the authorized staff entry to its Supabase identity. Provision accounts before testing Google sign-in.
+6. Configure any verified public `VITE_CONTACT_*` details, deploy, then verify a test trial from one browser and a staff sign-in and follow-up from another. Remove the test record before enabling real submissions.
 
-- React 19, TypeScript, Vite, React Router
-- Vitest + Testing Library for tests
-- Optional backend: Postgres + Prisma + Vercel serverless functions (bcrypt, JWT-style sessions, Zod validation) in `/api`
+Do not copy production credentials into source control or chat. Keep production and preview databases and OAuth redirects separate.
 
-## How data storage works
+## Existing KIDEX production project
 
-**Out of the box, this site runs entirely client-side** — no database, no environment variables, no setup. All enrollments, contacts, school inquiries, and admin accounts are stored in the browser's `localStorage`. This is genuinely functional and fine for getting started, demos, or a single-admin operation, but it has one real limitation worth understanding: **data doesn't sync across devices or browsers.** If a parent submits the enrollment form on their phone, that submission only exists in their phone's browser storage — you'd need to check from that same browser to see it.
+The dedicated Supabase project is `zljrfidlbgoigvybfitp`. Its migration history contains `kidex_initial_schema` and `kidex_runtime_permissions`. The initial Prisma SQL is already applied there. If using Prisma for future migrations against this project, baseline it with `npx prisma migrate resolve --applied 20261129000000_initial` using the direct or session-pooler migration connection.
 
-The Settings tab shows a live "Backend Connection" indicator so it's always visible which mode you're running in.
+Vercel production already has `APP_ORIGIN`, `SUPABASE_URL`, and `SUPABASE_PUBLISHABLE_KEY`. To finish connecting the database, enable login on the existing `kidex_runtime` role and assign a strong unique password in Supabase. In the Supabase **Connect** panel, choose the transaction pooler and use `kidex_runtime.<project-ref>` as its username. Set the resulting connection string as the sensitive production `DATABASE_URL` in Vercel. URL-encode the password in the connection string. The role has no superuser privileges and only has app-table permissions.
 
-### Upgrading to a real, multi-device backend (optional)
+The Google OAuth Web application's authorized redirect URI is `https://zljrfidlbgoigvybfitp.supabase.co/auth/v1/callback`. In Supabase URL Configuration, allow `https://code-kidz.vercel.app/api/auth/google` as the KIDEX redirect. Store the Google OAuth client secret only in the Supabase Google provider settings.
 
-A complete backend already exists in `/api` and `/prisma` — bcrypt password hashing, signed session cookies, Zod-validated endpoints, and a full Postgres schema (`prisma/schema.prisma`). To turn it on:
+## Local development
 
-1. Provision a Postgres database (Neon, Supabase, Vercel Postgres, etc.)
-2. Copy `.env.example` to `.env` and fill in `DATABASE_URL` and `JWT_SECRET`
-3. Run `npm run db:generate && npm run db:migrate`
-4. Replace the `lib/storage.ts` calls in the page components with `fetch()` calls to the matching `/api` routes (`/api/auth/login`, `/api/courses`, `/api/enrollments`, `/api/students`)
-5. Note: `SchoolInquiry`, `LoginHistory`-in-app, quote tracking, and the Outbox don't have matching Prisma models/routes yet — add these alongside the migration above if you need them server-side too.
+Copy `.env.example` to `.env` and fill in the database and OAuth variables for a test project. Use `npm run dev` for frontend-only work, or `vercel dev` to serve the API with the frontend.
 
-This is a deliberate, incremental step rather than something flipped on silently — connecting real user data to a database is worth doing with your own review.
+```sh
+npm ci
+npm run db:generate
+npm run db:deploy
+npm test
+npm run build
+```
 
-## Sending real email / WhatsApp
+The previous browser-only dashboard does not transfer records to PostgreSQL automatically. Export records you intend to retain before switching. The old scheduling, resources, and notifications screens remain available as a development demo at `/internal/local-demo` with `VITE_ENABLE_LOCAL_DEMO=true`.
 
-Password resets and Notifications both go through `lib/notify.ts`. Today it logs to the console and saves to a local Outbox — the full UX works with zero setup. To send for real: implement `sendViaProvider()` in that file with a server-side call to Resend, SendGrid, or Twilio (API keys must live in a server route, e.g. `/api/notify`, never in frontend code — there's a sketch of this in the file's comments).
-
-## Real analytics & error monitoring (optional)
-
-- `lib/analytics.ts` — set `VITE_PLAUSIBLE_DOMAIN` or `VITE_GA4_ID` as env vars to activate. Inert until then.
-- `lib/monitoring.ts` — set `VITE_SENTRY_DSN` and `npm install @sentry/react` to activate Sentry crash reporting.
-
-These are separate from the dashboard's own "Analytics" tab, which reports on your enrollment/student data, not website traffic.
-
-## Admin Login
-
-Visit `/admin` and create the first Admin account with your own email and password. Admin users can create additional Admin or Tutor accounts from Settings. Failed logins lock out for 10 minutes after 5 attempts (no bypass). Forgot password links to a reset-code flow (see "Sending real email" above for how codes are delivered).
-
-## Before you launch
-
-Update the placeholder values in `data.ts` (`CONTACT` object) with your real email, phone, WhatsApp number, address, and social links — they're all in one place.
-
-## Development
-
-- Install dependencies: `npm install`
-- Start development server: `npm run dev`
-- Run tests: `npm run test`
-- Build for production: `npm run build`
-- Preview production build: `npm run preview`
-
-## CI
-
-`.github/workflows/ci.yml` runs tests and a full build on every push/PR to `main`.
-
-## Deployment
-
-Ready for Vercel (`vercel.json` included) or any static host for the frontend. The optional `/api` backend deploys automatically on Vercel once `DATABASE_URL`/`JWT_SECRET` are set as environment variables.
+The staff workspace tracks quotes manually. Online payments and automated messages still need providers. Confirm the public privacy notice and retention policy before collecting real family data. Periodically remove expired entries from `kidex."RequestLimit"` and `kidex."StaffSession"`.

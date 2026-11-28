@@ -4,18 +4,22 @@ generator client {
 
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
+  schemas  = ["kidex"]
 }
 
 enum AdminRole {
   ADMIN
   TUTOR
+
+  @@schema("kidex")
 }
 
 enum EnrollmentStatus {
   NEW
   CONTACTED
   CONFIRMED
+
+  @@schema("kidex")
 }
 
 enum VerificationStatus {
@@ -23,6 +27,24 @@ enum VerificationStatus {
   APPROVED
   REJECTED
   WAITLISTED
+
+  @@schema("kidex")
+}
+
+enum QuoteStatus {
+  NOT_SENT
+  SENT
+  ACCEPTED
+  DECLINED
+
+  @@schema("kidex")
+}
+
+enum InquiryKind {
+  CONTACT
+  SCHOOL
+
+  @@schema("kidex")
 }
 
 enum StudentStatus {
@@ -30,12 +52,16 @@ enum StudentStatus {
   PAUSED
   COMPLETED
   SUSPENDED
+
+  @@schema("kidex")
 }
 
 enum CourseStatus {
   PUBLISHED
   DRAFT
   ARCHIVED
+
+  @@schema("kidex")
 }
 
 enum ClassStatus {
@@ -43,11 +69,15 @@ enum ClassStatus {
   ONGOING
   COMPLETED
   CANCELLED
+
+  @@schema("kidex")
 }
 
 enum ClassMode {
   ONLINE
   HYBRID
+
+  @@schema("kidex")
 }
 
 enum ResourceType {
@@ -58,12 +88,16 @@ enum ResourceType {
   IMAGE
   WORKSHEET
   GUIDE
+
+  @@schema("kidex")
 }
 
 enum ResourceVisibility {
   STUDENTS
   PARENTS
   INTERNAL
+
+  @@schema("kidex")
 }
 
 enum NotificationAudience {
@@ -71,29 +105,38 @@ enum NotificationAudience {
   STUDENTS
   PARENTS
   STAFF
+
+  @@schema("kidex")
 }
 
 enum NotificationChannel {
   EMAIL
   IN_APP
   WHATSAPP
+
+  @@schema("kidex")
 }
 
 enum NotificationStatus {
   DRAFT
   SCHEDULED
   SENT
+
+  @@schema("kidex")
 }
 
 model AdminUser {
   id           String         @id @default(cuid())
   fullName     String
   email        String         @unique
-  passwordHash String
+  authUserId   String?        @unique @db.Uuid
   role         AdminRole      @default(ADMIN)
   createdAt    DateTime       @default(now())
   updatedAt    DateTime       @updatedAt
   loginHistory LoginHistory[]
+  sessions     StaffSession[]
+
+  @@schema("kidex")
 }
 
 model LoginHistory {
@@ -104,10 +147,17 @@ model LoginHistory {
   userAgent String?
   success   Boolean
   createdAt DateTime  @default(now())
+
+  @@schema("kidex")
 }
 
 model Enrollment {
   id                 String             @id @default(cuid())
+  requestId          String?            @unique
+  guardianConsentedAt DateTime?
+  quoteAmountMinor   Int?
+  quoteCurrency      String?
+  quoteStatus        QuoteStatus        @default(NOT_SENT)
   studentName        String
   parentName         String
   ageClass           String
@@ -121,6 +171,10 @@ model Enrollment {
   createdAt          DateTime           @default(now())
   updatedAt          DateTime           @updatedAt
   student            Student?
+
+  @@index([createdAt, id])
+
+  @@schema("kidex")
 }
 
 model Student {
@@ -138,6 +192,8 @@ model Student {
   createdAt      DateTime      @default(now())
   updatedAt      DateTime      @updatedAt
   attendance     Attendance[]
+
+  @@schema("kidex")
 }
 
 model Attendance {
@@ -147,6 +203,8 @@ model Attendance {
   classId   String?
   present   Boolean
   markedAt  DateTime @default(now())
+
+  @@schema("kidex")
 }
 
 model Course {
@@ -165,6 +223,8 @@ model Course {
   updatedAt          DateTime      @updatedAt
   schedules          ClassSchedule[]
   resources          Resource[]
+
+  @@schema("kidex")
 }
 
 model ClassSchedule {
@@ -183,6 +243,8 @@ model ClassSchedule {
   status      ClassStatus @default(UPCOMING)
   createdAt   DateTime    @default(now())
   updatedAt   DateTime    @updatedAt
+
+  @@schema("kidex")
 }
 
 model Resource {
@@ -195,6 +257,8 @@ model Resource {
   visibility ResourceVisibility @default(STUDENTS)
   createdAt  DateTime           @default(now())
   updatedAt  DateTime           @updatedAt
+
+  @@schema("kidex")
 }
 
 model Notification {
@@ -206,6 +270,8 @@ model Notification {
   status    NotificationStatus    @default(DRAFT)
   createdAt DateTime              @default(now())
   updatedAt DateTime              @updatedAt
+
+  @@schema("kidex")
 }
 
 model PlatformSettings {
@@ -218,4 +284,49 @@ model PlatformSettings {
   supportPhone              String   @default("+92 300 0000000")
   timezone                  String   @default("Asia/Karachi")
   updatedAt                 DateTime @updatedAt
+
+  @@schema("kidex")
+}
+
+model Inquiry {
+  id              String      @id @default(cuid())
+  requestId       String?     @unique
+  kind            InquiryKind
+  contactName     String
+  email           String
+  schoolName      String?
+  role            String?
+  phone           String?
+  studentCount    String?
+  programInterest String?
+  message         String      @default("")
+  contacted       Boolean     @default(false)
+  createdAt       DateTime    @default(now())
+
+  @@index([createdAt, id])
+
+  @@schema("kidex")
+}
+
+model RequestLimit {
+  id        String   @id
+  count     Int
+  expiresAt DateTime
+
+  @@index([expiresAt])
+
+  @@schema("kidex")
+}
+
+model StaffSession {
+  tokenHash String    @id
+  adminId   String
+  admin     AdminUser @relation(fields: [adminId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime  @default(now())
+
+  @@index([adminId])
+  @@index([expiresAt])
+
+  @@schema("kidex")
 }

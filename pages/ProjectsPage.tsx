@@ -1,27 +1,12 @@
-import { useState, type ReactElement } from 'react';
-import { Link } from 'react-router-dom';
-import { projects, pillars, IMAGES, VIDEOS, projectVideos, type ProjectIconKey } from '../data';
-import { BalloonPopIcon, MazeGameIcon, CatchBallIcon, QuizGameIcon, AnimationIcon, RobotIcon } from '../components/ProjectIcons';
+import { pillars, IMAGES, VIDEOS, projectVideos } from '../data';
 import { VideoPlaceholder } from '../components/Illustrations';
 import { Reveal } from '../components/Reveal';
 
-const projectIcons: Record<ProjectIconKey, () => ReactElement> = {
-  balloon: BalloonPopIcon,
-  maze: MazeGameIcon,
-  ball: CatchBallIcon,
-  quiz: QuizGameIcon,
-  animation: AnimationIcon,
-  robot: RobotIcon,
-};
-
 function ProjectsPage() {
-  const [openId, setOpenId] = useState<string | null>(null);
-
   return (
     <div className="page">
       <section className="section page-intro project-page-intro">
-        <span className="eyebrow">Games & Builds</span>
-        <h1>What Kids Actually Build Here</h1>
+        <h1>Student projects</h1>
       </section>
 
       <Reveal>
@@ -34,7 +19,6 @@ function ProjectsPage() {
         </section>
       </Reveal>
 
-      
       <Reveal>
         <section className="section project-grid">
           {projectVideos.map((projectVideo) => {
@@ -47,11 +31,9 @@ function ProjectsPage() {
                     className="project-thumb-video"
                     src={projectVideo.video}
                     poster={IMAGES.videoThumb}
-                    autoPlay
-                    muted
-                    loop
+                    controls
                     playsInline
-                    preload="metadata"
+                    preload="none"
                     aria-label={projectVideo.title}
                   />
                   <span className="project-badge">{pillarLabel}</span>

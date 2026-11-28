@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { requireAdmin } from '../_auth.js';
-import { prisma } from '../_db.js';
-import { handleError, methodNotAllowed, readJson, sendJson } from '../_http.js';
+import { getDb } from '../_db.js';
+import { handleError, methodNotAllowed, readJson, requireSameOrigin, sendJson } from '../_http.js';
 
 const updateSchema = z.object({
   title: z.string().trim().min(2).optional(),
@@ -20,16 +20,17 @@ export default async function handler(req, res) {
   if (!['PATCH', 'DELETE'].includes(req.method)) return methodNotAllowed(res, ['PATCH', 'DELETE']);
 
   try {
+    requireSameOrigin(req);
     await requireAdmin(req, ['ADMIN']);
     const { id } = req.query;
 
     if (req.method === 'PATCH') {
       const values = updateSchema.parse(await readJson(req));
-      const course = await prisma.course.update({ where: { id }, data: values });
+      const course = await getDb().course.update({ where: { id }, data: values });
       return sendJson(res, 200, { course });
     }
 
-    await prisma.course.delete({ where: { id } });
+    await getDb().course.delete({ where: { id } });
     return sendJson(res, 200, { ok: true });
   } catch (error) {
     return handleError(res, error);

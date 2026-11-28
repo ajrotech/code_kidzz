@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState, type ReactElement } from 'react';
+import type { ReactElement } from 'react';
 import { Link } from 'react-router-dom';
-import { audiences, courses, faqs, howItWorks, IMAGES, programFormats, projects, stats, VIDEOS, type Pillar } from '../data';
+import { audiences, courses, faqs, howItWorks, IMAGES, programFormats, projects, VIDEOS, type Pillar } from '../data';
 import { CreativeCodingIcon, AIIcon, RoboticsIcon, AdaptiveLearningIcon } from '../components/CourseIcons';
 import { featureIconMap } from '../components/FeatureIcons';
 import { VideoPlaceholder } from '../components/Illustrations';
@@ -13,56 +13,17 @@ const pillarIcons: Record<Pillar, () => ReactElement> = {
   adaptive: AdaptiveLearningIcon,
 };
 
-const romanNumerals = ['I', 'II', 'III', 'IV', 'V'];
-
 function HomePage() {
-  const animatedStatsRef = useRef<HTMLDivElement | null>(null);
-  const [statsAnimated, setStatsAnimated] = useState(false);
-
-  useEffect(() => {
-    const node = animatedStatsRef.current;
-    if (!node) return;
-
-    const animate = () => {
-      const els = Array.from(node.querySelectorAll<HTMLElement>('.stat-value'));
-      els.forEach((el) => {
-        const raw = el.dataset.target ?? el.textContent ?? '';
-        const match = raw.match(/^(\d+)([^\d]*)$/);
-        const targetNum = match ? parseInt(match[1], 10) : parseInt(raw.replace(/\D/g, ''), 10) || 0;
-        const suffix = match ? match[2] : raw.replace(/\d/g, '') || '';
-        const start = performance.now();
-        const step = (now: number) => {
-          const t = Math.min(1, (now - start) / 1100);
-          el.textContent = `${Math.floor(t * targetNum)}${suffix}`;
-          if (t < 1) requestAnimationFrame(step);
-        };
-        requestAnimationFrame(step);
-      });
-    };
-
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting && !statsAnimated) {
-          setStatsAnimated(true);
-          animate();
-        }
-      });
-    }, { threshold: 0.3 });
-
-    io.observe(node);
-    return () => io.disconnect();
-  }, [statsAnimated]);
 
   return (
     <div className="page">
       <section className="hero">
         <div className="hero-copy">
-          <span className="eyebrow">Coding • AI • Robotics • Adaptive Learning</span>
-          <h1>Future-Ready Skills, <span className="accent">Built by Doing</span></h1>
-          <p>Live, project-based classes for kids 6-16 — in Scratch, AI, and Robotics.</p>
+          <h1>Learn to code. <span className="accent">Build something real.</span></h1>
+          <p>Live, project-based classes in Scratch, AI, and robotics for ages 6–16.</p>
           <div className="hero-actions">
-            <Link className="primary-btn" to="/enroll">Book Free Class</Link>
-            <Link className="secondary-btn" to="/projects">See What Kids Build</Link>
+            <Link className="primary-btn" to="/enroll">Book a free trial</Link>
+            <Link className="secondary-btn" to="/projects">See student projects</Link>
           </div>
         </div>
         <div className="hero-visual">
@@ -92,7 +53,6 @@ function HomePage() {
         </section>
       </Reveal>
 
-      
 
       <section className="section">
         <div className="section-heading center">
@@ -119,13 +79,12 @@ function HomePage() {
             <h2>Pick a track, start building</h2>
           </div>
           <div className="module-grid">
-            {courses.map((course, idx) => {
+            {courses.map((course) => {
               const Icon = pillarIcons[course.pillar];
               return (
                 <article className="module-card" key={course.id}>
                   <div className={`module-badge pillar-${course.pillar}`}>
                     <Icon />
-                    <span className="module-number">{romanNumerals[idx]}</span>
                   </div>
                   <h3>{course.title}</h3>
                   <span className="duration-tag">{course.duration} • Ages {course.ages}</span>
@@ -139,7 +98,7 @@ function HomePage() {
             })}
           </div>
           <div className="center-cta">
-            <Link className="primary-btn" to="/services">See All Services</Link>
+            <Link className="primary-btn" to="/services">Explore programs</Link>
           </div>
         </section>
       </Reveal>
@@ -181,7 +140,7 @@ function HomePage() {
         <div className="cta-inner">
           <h2>Ready to spark curiosity?</h2>
           <div className="hero-actions">
-            <Link className="primary-btn large" to="/enroll">Book Free Class</Link>
+            <Link className="primary-btn large" to="/enroll">Book a free trial</Link>
             <Link className="secondary-btn large" to="/contact">Talk to Us</Link>
           </div>
         </div>

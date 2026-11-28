@@ -1,141 +1,124 @@
-import { FormEvent, useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { CONTACT, courses } from '../data';
-import { saveEnrollment, type EnrollmentFormValues } from '../lib/storage';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { courses } from '../data';
+import { api, ApiError } from '../lib/api';
 
-function buildInitialValues(preselectedCourseId: string | null): EnrollmentFormValues {
-  const match = courses.find((c) => c.id === preselectedCourseId);
-  return {
-    studentName: '',
-    parentName: '',
-    ageClass: '',
-    whatsappNumber: '',
-    emailAddress: '',
-    selectedCourse: (match ?? courses[0]).title,
-    message: '',
-  };
-}
+const ages = ['6–8 years', '9–11 years', '12–14 years', '15–16 years'];
 
-function EnrollmentPage() {
-  const [searchParams] = useSearchParams();
-  const [values, setValues] = useState(() => buildInitialValues(searchParams.get('course')));
-  const [errors, setErrors] = useState<Partial<Record<keyof EnrollmentFormValues, string>>>({});
-  const [status, setStatus] = useState<'idle' | 'success' | 'error'>('idle');
+function EnrollmentForm({ initialCourseId }: { initialCourseId: string }) {
+  const [courseId, setCourseId] = useState(initialCourseId);
+  const [status, setStatus] = useState<'idle' | 'sending' | 'done'>('idle');
+  const [error, setError] = useState('');
+  const [fields, setFields] = useState<Record<string, string>>({});
+  const requestId = useRef<string | null>(null);
+  const submitting = useRef(false);
+  const confirmationHeading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (status === 'done') confirmationHeading.current?.focus();
+  }, [status]);
+  const course = courses.find((item) => item.id === courseId);
 
-  const ageOptions = useMemo(() => ['7-8 years', '9-10 years', '11-12 years', '13+ years'], []);
-
-  const validate = () => {
-    const nextErrors: Partial<Record<keyof EnrollmentFormValues, string>> = {};
-    if (!values.studentName.trim()) nextErrors.studentName = 'Student name is required.';
-    if (!values.parentName.trim()) nextErrors.parentName = 'Parent name is required.';
-    if (!values.ageClass.trim()) nextErrors.ageClass = 'Select an age/class range.';
-    if (!/^\+?[0-9\s-]{8,}$/.test(values.whatsappNumber)) nextErrors.whatsappNumber = 'Enter a valid WhatsApp number.';
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.emailAddress)) nextErrors.emailAddress = 'Enter a valid email address.';
-    if (!values.selectedCourse) nextErrors.selectedCourse = 'Choose a course.';
-    return nextErrors;
-  };
-
-  const submit = (event: FormEvent) => {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const nextErrors = validate();
-    setErrors(nextErrors);
+    if (submitting.current) return;
+    const form = event.currentTarget;
+    const values = Object.fromEntries(new FormData(form));
+    submitting.current = true;
+    requestId.current ??= crypto.randomUUID();
+    setStatus('sending');
+    setError('');
+    setFields({});
 
-    if (Object.keys(nextErrors).length > 0) {
-      setStatus('error');
-      return;
+    try {
+      await api('/enrollments', { method: 'POST', body: JSON.stringify({
+        ...values, requestId: requestId.current, guardianConsent: values.guardianConsent === 'on',
+      }) });
+      setStatus('done');
+    } catch (failure) {
+      setStatus('idle');
+      if (failure instanceof ApiError) {
+        setError(failure.message);
+        setFields(failure.fields);
+        const firstField = Object.keys(failure.fields)[0];
+        if (firstField) requestAnimationFrame(() => {
+          const control = form.elements.namedItem(firstField);
+          if (control instanceof HTMLElement) control.focus();
+        });
+      } else {
+        setError('We couldn’t send your request. Please try again.');
+      }
+    } finally {
+      submitting.current = false;
     }
+  }
 
-    saveEnrollment(values);
-    setStatus('success');
-    setValues(buildInitialValues(null));
-  };
+  const field = (name: string) => ({
+    name,
+    'aria-labelledby': `label-${name}`,
+    'aria-invalid': Boolean(fields[name]),
+    'aria-describedby': fields[name] ? `error-${name}` : undefined,
+  });
+
+  const fieldError = (name: string) => fields[name] && <span id={`error-${name}`} className="field-error">{fields[name]}</span>;
 
   return (
-    <div className="page enrollment-page">
-      <section className="section auth-split enrollment-split">
-        <div className="auth-visual">
-          <img src="/logo.svg" alt={`${CONTACT.brand} logo`} className="dashboard-logo-large" />
-          <div className="welcome-text">
-            <span className="role-pill">ENROLL</span>
-            <h2>Welcome to {CONTACT.brand}</h2>
-            <p>Register your child to start a guided Scratch learning journey.</p>
-          </div>
-          <ul className="enrollment-benefits">
-            <li>Friendly live classes</li>
-            <li>Project-based learning</li>
-            <li>Progress badges and certificates</li>
-          </ul>
+    <section className="section enrollment-layout-new">
+      <div className="trial-intro">
+        <Link className="back-link" to="/services">← Explore programs</Link>
+        <h1>Book a free trial class</h1>
+        <p>Try a live KIDEX class in coding, AI, or robotics. We’ll contact you to find a class that suits your child.</p>
+        <dl className="trial-details">
+          <div><dt>Ages</dt><dd>6–16 years</dd></div>
+          <div><dt>Format</dt><dd>Live, project-based class</dd></div>
+          <div><dt>Trial cost</dt><dd>Free</dd></div>
+        </dl>
+      </div>
+      {status === 'done' ? (
+        <div className="form-card trial-card" role="status">
+          <h2 tabIndex={-1} ref={confirmationHeading}>Trial request received</h2>
+          <p>We’ll use the contact details you provided to arrange a class.</p>
+          <Link className="secondary-btn" to="/services">Explore programs</Link>
         </div>
-
-        <form className="form-card registration-card" onSubmit={submit} noValidate>
-          <span className="eyebrow">ENROLLMENT</span>
-          <h1 className="sign-heading">Sign up</h1>
-          <p className="form-caption">Fill in the details below and we’ll contact you shortly.</p>
-
-          <div className="form-grid">
-            <label>
-              Student Name
-              <input value={values.studentName} onChange={(e) => setValues({ ...values, studentName: e.target.value })} />
-              {errors.studentName && <span className="field-error">{errors.studentName}</span>}
+      ) : (
+        <form className="form-card trial-card" onSubmit={submit} aria-busy={status === 'sending'} onChange={() => { requestId.current = null; }}>
+          <h2>Tell us who’s joining</h2>
+          <p className="note">All fields are required. A parent or guardian should complete this form.</p>
+          <fieldset disabled={status === 'sending'} className="trial-fields">
+            <legend className="visually-hidden">Trial request details</legend>
+            <div className="form-grid">
+              <label><span id="label-studentName">Child’s first name</span> <input {...field('studentName')} required maxLength={80} />{fieldError('studentName')}</label>
+              <label><span id="label-ageClass">Child’s age range</span>
+                <select {...field('ageClass')} required defaultValue="">
+                  <option value="" disabled>Select an age range</option>
+                  {ages.map((age) => <option key={age}>{age}</option>)}
+                </select>{fieldError('ageClass')}
+              </label>
+              <label><span id="label-parentName">Parent or guardian name</span> <input {...field('parentName')} required autoComplete="name" maxLength={100} />{fieldError('parentName')}</label>
+              <label><span id="label-whatsappNumber">WhatsApp number</span> <input {...field('whatsappNumber')} type="tel" required autoComplete="tel" maxLength={22} placeholder="+92 300 1234567" />{fieldError('whatsappNumber')}</label>
+              <label><span id="label-emailAddress">Parent or guardian email</span> <input {...field('emailAddress')} type="email" required autoComplete="email" maxLength={254} placeholder="parent@example.com" />{fieldError('emailAddress')}</label>
+              <label><span id="label-courseId">Program</span>
+                <select {...field('courseId')} required value={courseId} onChange={(event) => setCourseId(event.target.value)}>
+                  <option value="" disabled>Choose a program</option>
+                  {courses.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}
+                </select>{fieldError('courseId')}
+              </label>
+            </div>
+            {course && <p className="course-selection">{course.title} · Ages {course.ages} · {course.duration}</p>}
+            <label className="guardian-consent">
+              <input {...field('guardianConsent')} type="checkbox" required />
+              <span><span id="label-guardianConsent">I’m the parent or guardian and agree that KIDEX may use these details to contact me about this class.</span>{fieldError('guardianConsent')}</span>
             </label>
-            <label>
-              Parent Name
-              <input value={values.parentName} onChange={(e) => setValues({ ...values, parentName: e.target.value })} />
-              {errors.parentName && <span className="field-error">{errors.parentName}</span>}
-            </label>
-            <label>
-              Age/Class
-              <select value={values.ageClass} onChange={(e) => setValues({ ...values, ageClass: e.target.value })}>
-                <option value="">Select age range</option>
-                {ageOptions.map((option) => (
-                  <option key={option} value={option}>
-                    {option}
-                  </option>
-                ))}
-              </select>
-              {errors.ageClass && <span className="field-error">{errors.ageClass}</span>}
-            </label>
-            <label>
-              WhatsApp Number
-              <input
-                value={values.whatsappNumber}
-                onChange={(e) => setValues({ ...values, whatsappNumber: e.target.value })}
-                placeholder="+92 300 1234567"
-              />
-              {errors.whatsappNumber && <span className="field-error">{errors.whatsappNumber}</span>}
-            </label>
-            <label>
-              Email Address
-              <input
-                type="email"
-                value={values.emailAddress}
-                onChange={(e) => setValues({ ...values, emailAddress: e.target.value })}
-                placeholder="parent@example.com"
-              />
-              {errors.emailAddress && <span className="field-error">{errors.emailAddress}</span>}
-            </label>
-            <label>
-              Selected Course
-              <select value={values.selectedCourse} onChange={(e) => setValues({ ...values, selectedCourse: e.target.value })}>
-                {courses.map((course) => (
-                  <option key={course.id} value={course.title}>
-                    {course.title}
-                  </option>
-                ))}
-              </select>
-              {errors.selectedCourse && <span className="field-error">{errors.selectedCourse}</span>}
-            </label>
-          </div>
-
-          <div className="form-actions enrollment-actions">
-            <button className="primary-btn" type="submit">Submit Enrollment</button>
-          </div>
-
-          <p className={`status-message ${status}`}>{status === 'success' ? 'Enrollment saved successfully.' : status === 'error' ? 'Please review the highlighted fields.' : 'Your enrollment will appear in the admin dashboard.'}</p>
+            {error && <p role="alert" className="status-message error">{error}</p>}
+            <button className="primary-btn" type="submit">{status === 'sending' ? 'Sending request…' : 'Request a free trial'}</button>
+          </fieldset>
         </form>
-      </section>
-    </div>
+      )}
+    </section>
   );
 }
 
-export default EnrollmentPage;
+export default function EnrollmentPage() {
+  const [searchParams] = useSearchParams();
+  const course = courses.find((item) => item.id === searchParams.get('course'));
+  return <EnrollmentForm key={course?.id ?? ''} initialCourseId={course?.id ?? ''} />;
+}

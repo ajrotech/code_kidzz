@@ -1,3 +1,5 @@
+import programNames from './shared/programs.json';
+
 // Central content + config for KIDEX.
 // CONTACT below is the single place to update real details before launch.
 
@@ -26,10 +28,9 @@ export const VIDEOS = {
 export const CONTACT = {
   brand: 'KIDEX',
   tagline: 'Future-ready skills, one project at a time.',
-  email: 'hello@codekidzz.com',
-  phone: '+92 300 0000000',
-  whatsappNumber: '923000000000', // digits only, no + or spaces
-  address: 'Add your studio / HQ address here',
+  email: import.meta.env.VITE_CONTACT_EMAIL?.trim() || '',
+  phone: import.meta.env.VITE_CONTACT_PHONE?.trim() || '',
+  whatsappNumber: import.meta.env.VITE_CONTACT_WHATSAPP?.replace(/\D/g, '') || '',
   timezone: 'Asia/Karachi',
   social: {
     instagram: '#',
@@ -43,7 +44,7 @@ export const navLinks = [
   { label: 'Home', to: '/' },
   { label: 'Services', to: '/services' },
   { label: 'Projects', to: '/projects' },
-  { label: 'Enroll', to: '/enroll' },
+  { label: 'For schools', to: '/demo' },
   { label: 'Contact', to: '/contact' },
 ];
 
@@ -52,7 +53,7 @@ export const programFormats = [
   {
     key: 'camps',
     title: 'STEM Camps',
-    blurb: 'Short, intensive camps led by certified instructors.',
+    blurb: 'Short, hands-on camps with a project to build.',
     cta: 'Explore Camps',
     to: '/services?format=camps',
   },
@@ -89,7 +90,7 @@ export const courses: Course[] = [
   {
     id: 'scratch-coding',
     pillar: 'coding',
-    title: 'Game Dev with Scratch',
+    title: programNames['scratch-coding'],
     duration: '8 weeks',
     ages: '6-10',
     price: 49,
@@ -99,7 +100,7 @@ export const courses: Course[] = [
   {
     id: 'ai-for-kidz',
     pillar: 'ai',
-    title: 'AI for Kidz',
+    title: programNames['ai-for-kidz'],
     duration: '8 weeks',
     ages: '9-13',
     price: 59,
@@ -109,7 +110,7 @@ export const courses: Course[] = [
   {
     id: 'robotics-lab',
     pillar: 'robotics',
-    title: 'Robotics & Programming',
+    title: programNames['robotics-lab'],
     duration: '10 weeks',
     ages: '10-14',
     price: 79,
@@ -119,7 +120,7 @@ export const courses: Course[] = [
   {
     id: 'adaptive-pathway',
     pillar: 'adaptive',
-    title: 'Adaptive Learning Pathway',
+    title: programNames['adaptive-pathway'],
     duration: 'Ongoing',
     ages: '7-15',
     price: 69,

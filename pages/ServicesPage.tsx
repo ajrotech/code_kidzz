@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactElement } from 'react';
+import type { ReactElement } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { courses, IMAGES, type Pillar } from '../data';
 import { CreativeCodingIcon, AIIcon, AdaptiveLearningIcon, RoboticsIcon } from '../components/CourseIcons';
@@ -14,7 +14,7 @@ const courseIcons: Record<Pillar, () => ReactElement> = {
 type FormatFilter = 'all' | 'camps' | 'classes';
 
 const categoryShowcase: { key: FormatFilter; title: string; blurb: string; image: string }[] = [
-  { key: 'camps', title: 'STEM Camps', blurb: 'Short, intensive camps led by certified instructors.', image: IMAGES.camps },
+  { key: 'camps', title: 'STEM Camps', blurb: 'Short, hands-on camps with a project to build.', image: IMAGES.camps },
   { key: 'classes', title: 'Personalized Classes', blurb: 'Ongoing weekly classes, matched to your pace.', image: IMAGES.classes },
 ];
 
@@ -31,29 +31,32 @@ function CourseCard({ course }: { course: (typeof courses)[number] }) {
         {course.outcomes.map((tag) => <span className="tag-pill" key={tag}>{tag}</span>)}
       </div>
       <div className="center-cta">
-        <Link className="primary-btn small" to={`/enroll?course=${course.id}`}>Enroll →</Link>
+        <Link className="primary-btn small" to={`/enroll?course=${course.id}`}>Book a trial →</Link>
       </div>
     </article>
   );
 }
 
 function ServicesPage() {
-  const [searchParams] = useSearchParams();
-  const initialFormat = searchParams.get('format');
-  const [filter, setFilter] = useState<FormatFilter>(
-    initialFormat === 'camps' || initialFormat === 'classes' ? initialFormat : 'all',
-  );
+  const [searchParams, setSearchParams] = useSearchParams();
+  const format = searchParams.get('format');
+  const filter: FormatFilter = format === 'camps' || format === 'classes' ? format : 'all';
 
-  const visibleCourses = useMemo(
-    () => courses.filter((c) => filter === 'all' || c.format === filter || c.format === 'both'),
-    [filter],
-  );
+  function setFilter(next: FormatFilter) {
+    setSearchParams((previous) => {
+      const params = new URLSearchParams(previous);
+      if (next === 'all') params.delete('format');
+      else params.set('format', next);
+      return params;
+    }, { preventScrollReset: true });
+  }
+
+  const visibleCourses = courses.filter((course) => filter === 'all' || course.format === filter || course.format === 'both');
 
   return (
     <div className="page">
       <section className="section page-intro">
-        <span className="eyebrow">Services</span>
-        <h1>Everything We Offer, In One Place</h1>
+        <h1>STEM programs</h1>
         <p>STEM Camps and personalized classes for every learning style.</p>
       </section>
 
@@ -80,9 +83,9 @@ function ServicesPage() {
       <Reveal>
         <section className="section">
           <div className="filter-row">
-            <button className={filter === 'all' ? 'chip active' : 'chip'} onClick={() => setFilter('all')}>All</button>
-            <button className={filter === 'camps' ? 'chip active' : 'chip'} onClick={() => setFilter('camps')}>STEM Camps</button>
-            <button className={filter === 'classes' ? 'chip active' : 'chip'} onClick={() => setFilter('classes')}>Personalized Classes</button>
+            <button className={filter === 'all' ? 'chip active' : 'chip'} type="button" aria-pressed={filter === 'all'} onClick={() => setFilter('all')}>All</button>
+            <button className={filter === 'camps' ? 'chip active' : 'chip'} type="button" aria-pressed={filter === 'camps'} onClick={() => setFilter('camps')}>STEM Camps</button>
+            <button className={filter === 'classes' ? 'chip active' : 'chip'} type="button" aria-pressed={filter === 'classes'} onClick={() => setFilter('classes')}>Personalized Classes</button>
           </div>
         </section>
       </Reveal>

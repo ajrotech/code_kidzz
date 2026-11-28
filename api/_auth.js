@@ -1,109 +1,54 @@
-import crypto from 'node:crypto';
-import bcrypt from 'bcryptjs';
-import { prisma } from './_db.js';
+import { createHash, randomBytes } from 'node:crypto';
+import { getDb } from './_db.js';
+import { httpError } from './_http.js';
 
-const COOKIE_NAME = 'codekidzz_session';
-const TOKEN_TTL_SECONDS = 60 * 60 * 24 * 7;
+const SESSION_COOKIE = 'kidex_session';
+const SESSION_SECONDS = 8 * 60 * 60;
+export const staffFields = { id: true, fullName: true, email: true, role: true, createdAt: true };
 
-function getJwtSecret() {
-  const secret = process.env.JWT_SECRET;
-  if (!secret || secret.length < 32) {
-    throw Object.assign(new Error('JWT_SECRET must be set to at least 32 characters.'), { statusCode: 500 });
-  }
-  return secret;
+export function cookieValue(req, name) {
+  const prefix = `${name}=`;
+  return req.headers.cookie?.split(';').map((part) => part.trim())
+    .find((part) => part.startsWith(prefix))?.slice(prefix.length) ?? null;
 }
 
-function base64Url(input) {
-  return Buffer.from(input).toString('base64url');
+export function authCookie(name, value, path, seconds) {
+  const secure = process.env.NODE_ENV === 'production' || process.env.VERCEL === '1' ? '; Secure' : '';
+  return `${name}=${value}; Path=${path}; HttpOnly; SameSite=Lax; Max-Age=${seconds}${secure}`;
 }
 
-function sign(data) {
-  return crypto.createHmac('sha256', getJwtSecret()).update(data).digest('base64url');
+function tokenHash(token) {
+  return createHash('sha256').update(token).digest('hex');
 }
 
-export async function hashPassword(password) {
-  return bcrypt.hash(password, 12);
+function requestSessionHash(req) {
+  const token = cookieValue(req, SESSION_COOKIE);
+  return token && /^[A-Za-z0-9_-]{43}$/.test(token) ? tokenHash(token) : null;
 }
 
-export async function verifyPassword(password, hash) {
-  return bcrypt.compare(password, hash);
+export async function createStaffSession(db, adminId) {
+  const token = randomBytes(32).toString('base64url');
+  await db.staffSession.create({
+    data: { tokenHash: tokenHash(token), adminId, expiresAt: new Date(Date.now() + SESSION_SECONDS * 1000) },
+  });
+  return authCookie(SESSION_COOKIE, token, '/', SESSION_SECONDS);
 }
 
-export function createToken(admin) {
-  const now = Math.floor(Date.now() / 1000);
-  const header = base64Url(JSON.stringify({ alg: 'HS256', typ: 'JWT' }));
-  const payload = base64Url(
-    JSON.stringify({
-      sub: admin.id,
-      email: admin.email,
-      role: admin.role,
-      name: admin.fullName,
-      iat: now,
-      exp: now + TOKEN_TTL_SECONDS,
-    }),
-  );
-  const unsigned = `${header}.${payload}`;
-  return `${unsigned}.${sign(unsigned)}`;
-}
-
-export function verifyToken(token) {
-  const [header, payload, signature] = token.split('.');
-  if (!header || !payload || !signature) {
-    throw Object.assign(new Error('Invalid session token.'), { statusCode: 401 });
-  }
-
-  const expected = sign(`${header}.${payload}`);
-  const valid = crypto.timingSafeEqual(Buffer.from(signature), Buffer.from(expected));
-  if (!valid) {
-    throw Object.assign(new Error('Invalid session token.'), { statusCode: 401 });
-  }
-
-  const claims = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
-  if (!claims.exp || claims.exp < Math.floor(Date.now() / 1000)) {
-    throw Object.assign(new Error('Session expired.'), { statusCode: 401 });
-  }
-
-  return claims;
-}
-
-export function sessionCookie(token, remember = false) {
-  const maxAge = remember ? ` Max-Age=${TOKEN_TTL_SECONDS};` : '';
-  const secure = process.env.NODE_ENV === 'production' ? ' Secure;' : '';
-  return `${COOKIE_NAME}=${token}; HttpOnly; Path=/; SameSite=Lax;${secure}${maxAge}`;
-}
-
-export function clearSessionCookie() {
-  return `${COOKIE_NAME}=; HttpOnly; Path=/; SameSite=Lax; Max-Age=0;`;
-}
-
-export function tokenFromRequest(req) {
-  const auth = req.headers.authorization;
-  if (auth?.startsWith('Bearer ')) return auth.slice('Bearer '.length);
-
-  const cookies = req.headers.cookie?.split(';').map((part) => part.trim()) ?? [];
-  const cookie = cookies.find((part) => part.startsWith(`${COOKIE_NAME}=`));
-  return cookie ? decodeURIComponent(cookie.slice(COOKIE_NAME.length + 1)) : null;
+export async function revokeStaffSession(req) {
+  const hash = requestSessionHash(req);
+  if (hash) await getDb().staffSession.deleteMany({ where: { tokenHash: hash } });
+  return authCookie(SESSION_COOKIE, '', '/', 0);
 }
 
 export async function requireAdmin(req, roles = ['ADMIN']) {
-  const token = tokenFromRequest(req);
-  if (!token) {
-    throw Object.assign(new Error('Authentication required.'), { statusCode: 401 });
-  }
+  const hash = requestSessionHash(req);
+  if (!hash) throw httpError(401, 'Authentication required.');
 
-  const claims = verifyToken(token);
-  const admin = await prisma.adminUser.findUnique({
-    where: { id: claims.sub },
-    select: { id: true, fullName: true, email: true, role: true, createdAt: true },
+  const session = await getDb().staffSession.findUnique({
+    where: { tokenHash: hash },
+    select: { expiresAt: true, admin: { select: staffFields } },
   });
-
-  if (!admin) {
-    throw Object.assign(new Error('Admin account not found.'), { statusCode: 401 });
-  }
-
-  if (!roles.includes(admin.role)) {
-    throw Object.assign(new Error('Insufficient permissions.'), { statusCode: 403 });
-  }
-
-  return admin;
+  if (!session || session.expiresAt <= new Date()) throw httpError(401, 'Invalid or expired session.');
+  if (!roles.includes(session.admin.role)) throw httpError(403, 'Insufficient permissions.');
+  return session.admin;
 }

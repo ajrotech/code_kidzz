@@ -1,70 +1,57 @@
-import { FormEvent, useState } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
+import { Link } from 'react-router-dom';
 import { CONTACT } from '../data';
-import { saveContact, type ContactFormValues } from '../lib/storage';
+import { api } from '../lib/api';
 
-const initialValues: ContactFormValues = {
-  name: '',
-  email: '',
-  message: '',
-};
+export default function ContactPage() {
+  const [status, setStatus] = useState<'idle' | 'sending' | 'done'>('idle');
+  const [error, setError] = useState('');
+  const submitting = useRef(false);
+  const requestId = useRef<string | null>(null);
 
-function ContactPage() {
-  const [values, setValues] = useState(initialValues);
-  const [submitted, setSubmitted] = useState(false);
-
-  const submit = (event: FormEvent) => {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!values.name || !values.email || !values.message) return;
-    saveContact(values);
-    setSubmitted(true);
-    setValues(initialValues);
-  };
+    if (submitting.current) return;
+    submitting.current = true;
+    requestId.current ??= crypto.randomUUID();
+    const values = Object.fromEntries(new FormData(event.currentTarget));
+    setStatus('sending');
+    setError('');
+    try {
+      await api('/inquiries', { method: 'POST', body: JSON.stringify({ ...values, kind: 'CONTACT', requestId: requestId.current }) });
+      setStatus('done');
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : 'Please try again.');
+      setStatus('idle');
+    } finally {
+      submitting.current = false;
+    }
+  }
 
   return (
     <div className="page">
       <section className="section page-intro">
-        <span className="eyebrow">Contact</span>
-        <h1>Talk to the {CONTACT.brand} team</h1>
-        <p>Use the form below, WhatsApp, or email to reach the team. Schools should use the Schools page instead.</p>
+        <h1>Contact {CONTACT.brand}</h1>
+        <p>Ask about classes, schedules, or a trial session.</p>
       </section>
-
       <section className="section contact-layout">
-        <form className="form-card" onSubmit={submit}>
-          <label>
-            Contact Name
-            <input value={values.name} onChange={(e) => setValues({ ...values, name: e.target.value })} />
-          </label>
-          <label>
-            Email
-            <input type="email" value={values.email} onChange={(e) => setValues({ ...values, email: e.target.value })} />
-          </label>
-          <label>
-            Message
-            <textarea rows={6} value={values.message} onChange={(e) => setValues({ ...values, message: e.target.value })} />
-          </label>
-          <button className="primary-btn" type="submit">Send Message</button>
-          {submitted && <p className="status-message success">Message received — we'll get back to you soon.</p>}
-        </form>
-
+        {status === 'done' ? <div className="form-card" role="status"><h2>Message received</h2><p>We’ll reply to the email you provided.</p></div> :
+          <form className="form-card" onSubmit={submit} aria-busy={status === 'sending'} onChange={() => { requestId.current = null; }}>
+            <label>Your name <input name="contactName" autoComplete="name" required maxLength={100} /></label>
+            <label>Email <input name="email" type="email" autoComplete="email" required maxLength={254} /></label>
+            <label>Message <textarea name="message" rows={6} required maxLength={2000} /></label>
+            {error && <p className="status-message error" role="alert">{error}</p>}
+            <button className="primary-btn" type="submit" disabled={status === 'sending'}>{status === 'sending' ? 'Sending…' : 'Send message'}</button>
+          </form>}
         <aside className="sidebar-card">
-          <h2>Reach us directly</h2>
-          <p><strong>WhatsApp:</strong> <a href={`https://wa.me/${CONTACT.whatsappNumber}`} target="_blank" rel="noreferrer">Chat on WhatsApp</a></p>
-          <p><strong>Email:</strong> <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a></p>
-          <p><strong>Phone:</strong> {CONTACT.phone}</p>
-          <p><strong>Social:</strong> Instagram, YouTube, and Facebook links are available in the footer.</p>
-          <div className="map-frame" aria-label="Google map section">
-            <iframe
-              title="Google Maps"
-              src={`https://www.google.com/maps?q=${encodeURIComponent(CONTACT.address)}&output=embed`}
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-            />
-          </div>
-          <p className="note">Map centers on the address in CONTACT.address (data.ts) — update it once you have a real location.</p>
+          <h2>For schools</h2>
+          <p>Interested in a STEM program for your school?</p>
+          <Link className="secondary-btn" to="/demo">Request a school demo</Link>
+          {CONTACT.whatsappNumber && <p><a href={`https://wa.me/${CONTACT.whatsappNumber}`}>Chat on WhatsApp</a></p>}
+          {CONTACT.email && <p><a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a></p>}
+          {CONTACT.phone && <p><a href={`tel:${CONTACT.phone.replace(/[^+\d]/g, '')}`}>{CONTACT.phone}</a></p>}
         </aside>
       </section>
     </div>
   );
 }
-
-export default ContactPage;

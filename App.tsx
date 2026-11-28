@@ -1,7 +1,6 @@
-import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
-import { Component, ErrorInfo, ReactNode, Suspense, lazy, useEffect, useState } from 'react';
+import { Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { Component, ErrorInfo, ReactNode, Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { navLinks, CONTACT } from './data';
-import { clearAdminSession, isAdminAuthenticated } from './lib/storage';
 import HomePage from './pages/HomePage';
 import ServicesPage from './pages/ServicesPage';
 import ProjectsPage from './pages/ProjectsPage';
@@ -11,7 +10,10 @@ import ContactPage from './pages/ContactPage';
 import NotFoundPage from './pages/NotFoundPage';
 
 // Admin dashboard is code-split: public visitors never download its JS.
-const AdminPage = lazy(() => import('./pages/AdminPage'));
+const StaffPage = lazy(() => import('./pages/StaffPage'));
+const LocalDemo = import.meta.env.DEV && import.meta.env.VITE_ENABLE_LOCAL_DEMO === 'true'
+  ? lazy(() => import('./pages/LocalDemoPage'))
+  : null;
 
 // Courses and Schools were merged into Services — keep old links/bookmarks working.
 function RedirectToServices({ hash = '' }: { hash?: string }) {
@@ -65,54 +67,60 @@ function ScrollToTop() {
 
 function AppShell() {
   const location = useLocation();
-  const navigate = useNavigate();
-  const [adminAuth, setAdminAuth] = useState(isAdminAuthenticated());
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const header = useRef<HTMLElement>(null);
+
+  useEffect(() => setMenuOpen(false), [location.key]);
+  useEffect(() => {
+    if (!menuOpen) return;
+    const dismiss = (event: PointerEvent) => {
+      if (event.target instanceof Node && !header.current?.contains(event.target)) setMenuOpen(false);
+    };
+    document.addEventListener('pointerdown', dismiss);
+    return () => document.removeEventListener('pointerdown', dismiss);
+  }, [menuOpen]);
 
   const socialEntries = Object.entries(CONTACT.social).filter(([, href]) => href && href !== '#');
 
   return (
     <div className="app-shell">
       <ScrollToTop />
-      <header className="site-header">
-        <div
-          className="brand"
-          onClick={() => navigate('/')}
-          onKeyDown={(event) => {
-            if (event.key === 'Enter' || event.key === ' ') {
-              event.preventDefault();
-              navigate('/');
-            }
-          }}
-          role="button"
-          tabIndex={0}
-          aria-label={`Go to ${CONTACT.brand} home`}
-        >
-          <img src="/logo.svg" alt={`${CONTACT.brand} logo`} className="brand-logo" />
-          <div>
-            <strong>{CONTACT.brand}</strong>
-            <p>{CONTACT.tagline}</p>
-          </div>
-        </div>
-
-        <nav id="primary-navigation" className="nav" aria-label="Primary navigation">
-          {navLinks.map((item) => (
-            <button
-              key={item.label}
-              className={location.pathname === item.to ? 'nav-link active' : 'nav-link'}
-              onClick={() => navigate(item.to)}
-            >
-              {item.label}
-            </button>
-          ))}
-        </nav>
+      <a className="skip-link" href="#main-content">Skip to content</a>
+      <header className="site-header" ref={header} onKeyDown={(event) => {
+        if (event.key === 'Escape' && menuOpen) {
+          setMenuOpen(false);
+          menuButton.current?.focus();
+        }
+      }}>
+        <Link className="brand" to="/" aria-label={`${CONTACT.brand} home`}>
+          <img src="/logo.svg" alt="" className="brand-logo" width="40" height="40" />
+          <strong>{CONTACT.brand}</strong>
+        </Link>
 
         <div className="header-actions">
-          <button className="primary-btn header-cta" onClick={() => navigate('/enroll')} aria-label="Enroll Now">Enroll Now</button>
+          <Link className="primary-btn header-cta" to="/enroll">Book a trial</Link>
+          <button ref={menuButton} type="button" className="menu-toggle" aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+            aria-controls="primary-navigation" aria-expanded={menuOpen}
+            onClick={() => setMenuOpen((open) => !open)}>
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+              <path d={menuOpen ? 'M6 6l12 12M6 18 18 6' : 'M4 6h16M4 12h16M4 18h16'} />
+            </svg>
+          </button>
         </div>
+
+        <nav id="primary-navigation" className={`nav${menuOpen ? ' is-open' : ''}`} aria-label="Primary navigation">
+          {navLinks.map((item) => (
+            <NavLink key={item.to} to={item.to} end={item.to === '/'} className="nav-link"
+              onClick={() => setMenuOpen(false)}>
+              {item.label}
+            </NavLink>
+          ))}
+        </nav>
       </header>
 
-      <main>
-        <ErrorBoundary>
+      <main id="main-content" tabIndex={-1}>
+        <ErrorBoundary key={location.pathname}>
           <Suspense fallback={<div className="page-loading" role="status" aria-live="polite">Loading…</div>}>
             <Routes>
               <Route path="/" element={<HomePage />} />
@@ -123,18 +131,8 @@ function AppShell() {
               <Route path="/demo" element={<DemoPage />} />
               <Route path="/enroll" element={<EnrollmentPage />} />
               <Route path="/contact" element={<ContactPage />} />
-              <Route
-                path="/admin"
-                element={
-                  <AdminPage
-                    isAuthed={adminAuth}
-                    onLogout={() => {
-                      clearAdminSession();
-                      setAdminAuth(false);
-                    }}
-                  />
-                }
-              />
+              <Route path="/admin" element={<StaffPage />} />
+              {LocalDemo && <Route path="/internal/local-demo" element={<LocalDemo />} />}
               <Route path="*" element={<NotFoundPage />} />
             </Routes>
           </Suspense>
@@ -153,9 +151,9 @@ function AppShell() {
 
           <nav className="footer-nav" aria-label="Footer navigation">
             {navLinks.map((item) => (
-              <button key={item.label} className="footer-link" onClick={() => navigate(item.to)}>
+              <Link key={item.to} className="footer-link" to={item.to}>
                 {item.label}
-              </button>
+              </Link>
             ))}
           </nav>
         </div>

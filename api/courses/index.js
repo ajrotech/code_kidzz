@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { requireAdmin } from '../_auth.js';
-import { prisma } from '../_db.js';
+import { getDb } from '../_db.js';
 import { handleError, methodNotAllowed, readJson, sendJson } from '../_http.js';
 
 const courseSchema = z.object({
@@ -20,14 +20,14 @@ export default async function handler(req, res) {
     await requireAdmin(req, ['ADMIN', 'TUTOR']);
 
     if (req.method === 'GET') {
-      const courses = await prisma.course.findMany({ orderBy: { updatedAt: 'desc' } });
+      const courses = await getDb().course.findMany({ orderBy: { updatedAt: 'desc' } });
       return sendJson(res, 200, { courses });
     }
 
     if (req.method === 'POST') {
       await requireAdmin(req, ['ADMIN']);
       const values = courseSchema.parse(await readJson(req));
-      const course = await prisma.course.create({ data: values });
+      const course = await getDb().course.create({ data: values });
       return sendJson(res, 201, { course });
     }
 

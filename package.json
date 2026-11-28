@@ -7,21 +7,24 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "vercel-build": "npm run build",
+    "vercel-build": "npm run db:generate && npm run build",
     "test": "vitest run",
     "test:watch": "vitest",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
-    "db:studio": "prisma studio"
+    "db:studio": "prisma studio",
+    "db:deploy": "prisma migrate deploy",
+    "staff:create": "node scripts/provision-staff.mjs"
   },
   "dependencies": {
-    "@prisma/client": "^7.8.0",
-    "bcryptjs": "^3.0.3",
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "@supabase/supabase-js": "2.119.2",
     "dotenv": "^17.4.2",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
-    "react-router-dom": "^7.5.1",
-    "zod": "^4.4.3"
+    "react-router-dom": "7.18.7",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@testing-library/jest-dom": "^7.0.0",
@@ -31,9 +34,17 @@
     "@types/react-dom": "^19.1.6",
     "@vitejs/plugin-react": "^5.0.1",
     "jsdom": "^29.1.1",
-    "prisma": "^7.8.0",
+    "prisma": "7.10.1",
     "typescript": "^5.8.3",
     "vite": "^7.0.4",
     "vitest": "^4.1.10"
+  },
+  "overrides": {
+    "@prisma/config": {
+      "effect": "3.22.5"
+    }
+  },
+  "engines": {
+    "node": "24.x"
   }
 }

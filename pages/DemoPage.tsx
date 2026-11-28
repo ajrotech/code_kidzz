@@ -1,7 +1,8 @@
-import { FormEvent, useState } from 'react';
+import { FormEvent, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CONTACT, pillars } from '../data';
-import { saveSchoolInquiry, type SchoolInquiryFormValues } from '../lib/storage';
+import { pillars } from '../data';
+import type { SchoolInquiryFormValues } from '../lib/storage';
+import { api } from '../lib/api';
 
 const emptySchoolForm: SchoolInquiryFormValues = {
   schoolName: '',
@@ -17,22 +18,31 @@ const emptySchoolForm: SchoolInquiryFormValues = {
 function DemoPage() {
   const [schoolForm, setSchoolForm] = useState<SchoolInquiryFormValues>(emptySchoolForm);
   const [submitted, setSubmitted] = useState(false);
+  const submitting = useRef(false);
+  const requestId = useRef<string | null>(null);
+  const [pending, setPending] = useState(false);
   const [formError, setFormError] = useState('');
 
   const updateSchoolForm = (field: keyof SchoolInquiryFormValues) => (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>,
   ) => setSchoolForm((state) => ({ ...state, [field]: e.target.value }));
 
-  const submitSchoolForm = (event: FormEvent) => {
+  const submitSchoolForm = async (event: FormEvent) => {
     event.preventDefault();
+    if (submitting.current) return;
+    submitting.current = true;
+    requestId.current ??= crypto.randomUUID();
+    setPending(true);
     setFormError('');
-    if (!schoolForm.schoolName.trim() || !schoolForm.contactName.trim() || !schoolForm.email.trim()) {
-      setFormError('School name, your name, and email are required.');
-      return;
+    try {
+      await api('/inquiries', { method: 'POST', body: JSON.stringify({ ...schoolForm, kind: 'SCHOOL', requestId: requestId.current }) });
+      setSubmitted(true);
+    } catch (failure) {
+      setFormError(failure instanceof Error ? failure.message : 'Please try again.');
+    } finally {
+      submitting.current = false;
+      setPending(false);
     }
-    saveSchoolInquiry(schoolForm);
-    setSubmitted(true);
-    setSchoolForm(emptySchoolForm);
   };
 
   return (
@@ -43,7 +53,6 @@ function DemoPage() {
             <span className="role-pill">PARTNER WITH US</span>
             <h2>Request a Demo</h2>
             <p>Tell us about your school and we'll schedule a walkthrough.</p>
-            <p className="note">Or reach us directly at {CONTACT.email} / {CONTACT.phone}.</p>
           </div>
         </div>
 
@@ -55,33 +64,33 @@ function DemoPage() {
             <Link className="primary-btn" to="/services">Browse Services</Link>
           </div>
         ) : (
-          <form className="form-card" onSubmit={submitSchoolForm}>
+          <form className="form-card" onSubmit={submitSchoolForm} aria-busy={pending} onChange={() => { requestId.current = null; }}>
             <span className="eyebrow">SCHOOL DETAILS</span>
             <h1 className="sign-heading">Tell us about your school</h1>
 
             <label>
               School name
-              <input value={schoolForm.schoolName} onChange={updateSchoolForm('schoolName')} placeholder="Greenwood Academy" />
+              <input required maxLength={120} autoComplete="organization" value={schoolForm.schoolName} onChange={updateSchoolForm('schoolName')} placeholder="Greenwood Academy" />
             </label>
             <label>
               Your name
-              <input value={schoolForm.contactName} onChange={updateSchoolForm('contactName')} placeholder="Your full name" />
+              <input required maxLength={100} autoComplete="name" value={schoolForm.contactName} onChange={updateSchoolForm('contactName')} placeholder="Your full name" />
             </label>
             <label>
               Your role
-              <input value={schoolForm.role} onChange={updateSchoolForm('role')} placeholder="STEM Coordinator, Principal, etc." />
+              <input maxLength={80} autoComplete="organization-title" value={schoolForm.role} onChange={updateSchoolForm('role')} placeholder="STEM Coordinator, Principal, etc." />
             </label>
             <label>
               Email
-              <input type="email" value={schoolForm.email} onChange={updateSchoolForm('email')} placeholder="you@school.edu" />
+              <input required maxLength={254} autoComplete="email" type="email" value={schoolForm.email} onChange={updateSchoolForm('email')} placeholder="you@school.edu" />
             </label>
             <label>
               Phone
-              <input value={schoolForm.phone} onChange={updateSchoolForm('phone')} placeholder="+92 300 0000000" />
+              <input type="tel" autoComplete="tel" maxLength={30} value={schoolForm.phone} onChange={updateSchoolForm('phone')} placeholder="+92 300 0000000" />
             </label>
             <label>
               Approx. number of students
-              <input value={schoolForm.studentCount} onChange={updateSchoolForm('studentCount')} placeholder="e.g. 30-50" />
+              <input maxLength={30} value={schoolForm.studentCount} onChange={updateSchoolForm('studentCount')} placeholder="e.g. 30-50" />
             </label>
             <label>
               Program of interest
@@ -93,11 +102,11 @@ function DemoPage() {
             </label>
             <label>
               Message
-              <textarea value={schoolForm.message} onChange={updateSchoolForm('message')} rows={3} placeholder="Anything else we should know?" />
+              <textarea maxLength={2000} value={schoolForm.message} onChange={updateSchoolForm('message')} rows={3} placeholder="Anything else we should know?" />
             </label>
 
-            {formError && <p className="field-error">{formError}</p>}
-            <button className="primary-btn" type="submit">Request a Demo</button>
+            {formError && <p className="field-error" role="alert">{formError}</p>}
+            <button className="primary-btn" type="submit" disabled={pending}>{pending ? 'Sending…' : 'Request a demo'}</button>
           </form>
         )}
       </section>

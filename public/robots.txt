@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /admin
 
-Sitemap: https://www.codekidzz.com/sitemap.xml
+Sitemap: https://code-kidz.vercel.app/sitemap.xml
