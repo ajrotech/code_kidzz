@@ -527,7 +527,6 @@ html { scroll-behavior: auto; }
 }
 
 .kidex-shell .footer-brand p, .kidex-shell .footer-copyright { color: #d9d0e5; }
-.kidex-shell .footer-bottom > a { font-size: .85rem; text-decoration: underline; text-underline-offset: 3px; }
 .kidex-shell .site-footer :focus-visible { outline-color: var(--k-lime); }
 
 @media (max-width: 850px) {

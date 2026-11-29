@@ -161,7 +161,6 @@ function AppShell() {
 
         <div className="footer-bottom">
           <p className="footer-copyright">© {new Date().getFullYear()} {CONTACT.brand}</p>
-          <Link className="footer-link" to="/admin">Staff sign-in</Link>
           {socialEntries.length > 0 && (
             <div className="footer-social">
               {socialEntries.map(([label, href]) => (
