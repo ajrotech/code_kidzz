@@ -1,166 +1,69 @@
-import type { ReactElement } from 'react';
 import { Link } from 'react-router-dom';
-import { audiences, courses, faqs, howItWorks, IMAGES, programFormats, projects, VIDEOS, type Pillar } from '../data';
-import { CreativeCodingIcon, AIIcon, RoboticsIcon, AdaptiveLearningIcon } from '../components/CourseIcons';
-import { featureIconMap } from '../components/FeatureIcons';
-import { VideoPlaceholder } from '../components/Illustrations';
-import { Reveal } from '../components/Reveal';
+import ProgramCard from '../components/ProgramCard';
+import { courses, faqs, projectVideos } from '../data';
 
-const pillarIcons: Record<Pillar, () => ReactElement> = {
-  coding: CreativeCodingIcon,
-  ai: AIIcon,
-  robotics: RoboticsIcon,
-  adaptive: AdaptiveLearningIcon,
-};
-
-function HomePage() {
-
+export default function HomePage() {
   return (
-    <div className="page">
-      <section className="hero">
-        <div className="hero-copy">
-          <h1>Learn to code. <span className="accent">Build something real.</span></h1>
-          <p>Live, project-based classes in Scratch, AI, and robotics for ages 6–16.</p>
-          <div className="hero-actions">
-            <Link className="primary-btn" to="/enroll">Book a free trial</Link>
-            <Link className="secondary-btn" to="/projects">See student projects</Link>
+    <div className="k-page k-home">
+      <section className="k-hero" aria-labelledby="home-title">
+        <div className="k-hero-content">
+          <p className="k-label k-hero-label"><span aria-hidden="true" /> Live STEM classes for ages 6–16</p>
+          <h1 id="home-title">Big ideas.<br /><span>Built by kids.</span></h1>
+          <p className="k-hero-description">Build a game, train an AI model, or bring a robot to life. Hands-on classes help kids learn by making something of their own.</p>
+          <div className="k-actions">
+            <Link className="primary-btn" to="/enroll">Book a free trial <span className="k-arrow" aria-hidden="true" /></Link>
+            <Link className="secondary-btn" to="/services">Explore programs</Link>
           </div>
+          <p className="k-hero-note">Beginner-friendly <span aria-hidden="true">·</span> Live guidance</p>
         </div>
-        <div className="hero-visual">
-          <img className="hero-photo" src={IMAGES.hero} alt="A child coding on a laptop" loading="eager" />
-          <span className="floating-tag tag-1">Build games</span>
-          <span className="floating-tag tag-2">Train an AI</span>
-          <span className="floating-tag tag-3">Program a robot</span>
-        </div>
-      </section>
-
-      <Reveal>
-        <section className="section">
-          <div className="program-choice-grid">
-            {programFormats.map((program) => (
-              <Link
-                className={`program-choice-card choice-${program.key}`}
-                to={program.to}
-                key={program.key}
-                style={{ backgroundImage: `linear-gradient(rgba(30,27,75,0.55), rgba(30,27,75,0.72)), url(${program.key === 'camps' ? IMAGES.camps : IMAGES.classes})` }}
-              >
-                <h2>{program.title}</h2>
-                <p>{program.blurb}</p>
-                <span className="pill-btn">{program.cta} →</span>
-              </Link>
-            ))}
-          </div>
-        </section>
-      </Reveal>
-
-
-      <section className="section">
-        <div className="section-heading center">
-          <span className="eyebrow">How It Works</span>
-        </div>
-        <div className="how-it-works-grid">
-          {howItWorks.map((item) => {
-            const Icon = featureIconMap[item.icon as keyof typeof featureIconMap];
-            return (
-              <div className="how-it-works-item" key={item.label}>
-                <Icon className="feature-icon" />
-                <strong>{item.label}</strong>
-                <span>{item.sub}</span>
-              </div>
-            );
-          })}
+        <div className="k-hero-media">
+          <img src="/images/kidex-learning.webp" alt="Two children working together on a small robotics project" width="1200" height="800" fetchPriority="high" />
         </div>
       </section>
 
-      <Reveal>
-        <section className="section">
-          <div className="section-heading center">
-            <span className="eyebrow">Courses</span>
-            <h2>Pick a track, start building</h2>
+      <section className="k-section" aria-labelledby="programs-heading">
+        <div className="k-section-head">
+          <div>
+            <h2 id="programs-heading">Find a program</h2>
           </div>
-          <div className="module-grid">
-            {courses.map((course) => {
-              const Icon = pillarIcons[course.pillar];
-              return (
-                <article className="module-card" key={course.id}>
-                  <div className={`module-badge pillar-${course.pillar}`}>
-                    <Icon />
-                  </div>
-                  <h3>{course.title}</h3>
-                  <span className="duration-tag">{course.duration} • Ages {course.ages}</span>
-                  <div className="tag-row">
-                    {course.outcomes.map((tag) => (
-                      <span className="tag-pill" key={tag}>{tag}</span>
-                    ))}
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-          <div className="center-cta">
-            <Link className="primary-btn" to="/services">Explore programs</Link>
-          </div>
-        </section>
-      </Reveal>
+          <Link className="k-text-link" to="/services">View all programs <span className="k-arrow" aria-hidden="true" /></Link>
+        </div>
+        <div className="k-program-grid">
+          {courses.map(course => <ProgramCard key={course.id} course={course} />)}
+        </div>
+      </section>
 
-      <Reveal>
-        <section className="section audience-strip">
-          {audiences.map((item) => (
-            <Link className="audience-tile" to={item.to ?? '/enroll'} key={item.key}>
-              <img src={item.image} alt="" className="audience-photo" />
-              <h3>{item.title}</h3>
-              <p>{item.description}</p>
+      <section className="k-section" aria-labelledby="projects-heading">
+        <div className="k-section-head">
+          <div><h2 id="projects-heading">Made by young creators</h2><p>See the games and stories students build in class.</p></div>
+          <Link className="k-text-link" to="/projects">See student projects <span className="k-arrow" aria-hidden="true" /></Link>
+        </div>
+        <div className="k-project-grid">
+          {projectVideos.map(project => (
+            <Link className="k-project-preview" to={`/projects#${project.id}`} key={project.id}>
+              <img src={project.poster} alt="" width="640" height="360" loading="lazy" />
+              <div><strong>{project.title}</strong><span className="k-arrow" aria-hidden="true" /></div>
             </Link>
           ))}
-        </section>
-      </Reveal>
-
-      <section className="section split-layout">
-        <div>
-          <div className="section-heading">
-            <span className="eyebrow">Student projects</span>
-            <h2>Real things kids have built</h2>
-          </div>
-          <div className="project-stack">
-            {projects.slice(0, 3).map((project) => (
-              <article className="project-mini" key={project.id}>
-                <strong>{project.title}</strong>
-                <div className="tag-row">
-                  {project.skills.map((skill) => <span className="tag-pill" key={skill}>{skill}</span>)}
-                </div>
-              </article>
-            ))}
-          </div>
-          <Link className="secondary-btn small" to="/projects">See All Projects →</Link>
-        </div>
-        <VideoPlaceholder label="Demo class video" image={IMAGES.videoThumb} src={VIDEOS.demo} />
-      </section>
-
-      <section className="cta-section">
-        <div className="cta-inner">
-          <h2>Ready to spark curiosity?</h2>
-          <div className="hero-actions">
-            <Link className="primary-btn large" to="/enroll">Book a free trial</Link>
-            <Link className="secondary-btn large" to="/contact">Talk to Us</Link>
-          </div>
         </div>
       </section>
 
-      <section className="section faq-section">
-        <div className="section-heading center">
-          <span className="eyebrow">FAQ</span>
-        </div>
-        <div className="faq-grid">
-          {faqs.map((faq) => (
-            <details className="faq-card" key={faq.question}>
+      <section className="k-section k-faq" aria-labelledby="faq-heading">
+        <div><h2 id="faq-heading">Questions parents ask</h2><Link className="k-text-link" to="/contact">Ask us a question <span className="k-arrow" aria-hidden="true" /></Link></div>
+        <div className="k-faq-list">
+          {faqs.map(faq => (
+            <details key={faq.question}>
               <summary>{faq.question}</summary>
               <p>{faq.answer}</p>
             </details>
           ))}
         </div>
       </section>
+
+      <section className="k-final" aria-labelledby="next-heading">
+        <div><h2 id="next-heading">Start with a free class</h2><p>Tell us what your child is interested in and we’ll help you choose a trial.</p></div>
+        <Link className="primary-btn" to="/enroll">Book a free trial <span className="k-arrow" aria-hidden="true" /></Link>
+      </section>
     </div>
   );
 }
-
-export default HomePage;

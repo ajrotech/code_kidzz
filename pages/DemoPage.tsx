@@ -46,27 +46,27 @@ function DemoPage() {
   };
 
   return (
-    <div className="page">
-      <section className="section auth-split school-form-wrap">
-        <div className="auth-visual">
-          <div className="welcome-text">
-            <span className="role-pill">PARTNER WITH US</span>
-            <h2>Request a Demo</h2>
-            <p>Tell us about your school and we'll schedule a walkthrough.</p>
+    <div className="k-page k-inner">
+      <section className="k-form-layout k-school-form">
+        <div className="k-form-aside">
+          <div>
+            <p className="k-label">For schools</p>
+            <h1>Bring hands-on STEM to your school</h1>
+            <p>Request a walkthrough to see how KIDEX classes and workshops could fit your school.</p>
           </div>
         </div>
 
         {submitted ? (
-          <div className="form-card">
-            <span className="eyebrow">Thank you</span>
-            <h1 className="sign-heading">Request received</h1>
+          <div className="form-card" role="status">
+            <h2>Request received</h2>
             <p>We'll reach out to your team shortly.</p>
-            <Link className="primary-btn" to="/services">Browse Services</Link>
+            <Link className="primary-btn" to="/services">Explore programs</Link>
           </div>
         ) : (
           <form className="form-card" onSubmit={submitSchoolForm} aria-busy={pending} onChange={() => { requestId.current = null; }}>
-            <span className="eyebrow">SCHOOL DETAILS</span>
-            <h1 className="sign-heading">Tell us about your school</h1>
+            <h2>Request a school demo</h2>
+            <p className="note">School name, your name, and email are required.</p>
+            <div className="form-grid">
 
             <label>
               School name
@@ -92,6 +92,7 @@ function DemoPage() {
               Approx. number of students
               <input maxLength={30} value={schoolForm.studentCount} onChange={updateSchoolForm('studentCount')} placeholder="e.g. 30-50" />
             </label>
+            </div>
             <label>
               Program of interest
               <select value={schoolForm.programInterest} onChange={updateSchoolForm('programInterest')}>

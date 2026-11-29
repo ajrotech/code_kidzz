@@ -62,11 +62,11 @@ function EnrollmentForm({ initialCourseId }: { initialCourseId: string }) {
   const fieldError = (name: string) => fields[name] && <span id={`error-${name}`} className="field-error">{fields[name]}</span>;
 
   return (
-    <section className="section enrollment-layout-new">
-      <div className="trial-intro">
+    <section className="k-page k-inner k-form-layout enrollment-layout-new">
+      <div className="trial-intro k-form-aside">
         <Link className="back-link" to="/services">← Explore programs</Link>
         <h1>Book a free trial class</h1>
-        <p>Try a live KIDEX class in coding, AI, or robotics. We’ll contact you to find a class that suits your child.</p>
+        <p>Choose a program and tell us a little about your child. We’ll contact you to arrange a class time.</p>
         <dl className="trial-details">
           <div><dt>Ages</dt><dd>6–16 years</dd></div>
           <div><dt>Format</dt><dd>Live, project-based class</dd></div>
@@ -81,7 +81,7 @@ function EnrollmentForm({ initialCourseId }: { initialCourseId: string }) {
         </div>
       ) : (
         <form className="form-card trial-card" onSubmit={submit} aria-busy={status === 'sending'} onChange={() => { requestId.current = null; }}>
-          <h2>Tell us who’s joining</h2>
+          <h2>Who’s joining the trial?</h2>
           <p className="note">All fields are required. A parent or guardian should complete this form.</p>
           <fieldset disabled={status === 'sending'} className="trial-fields">
             <legend className="visually-hidden">Trial request details</legend>

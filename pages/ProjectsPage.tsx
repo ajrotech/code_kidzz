@@ -1,53 +1,33 @@
-import { pillars, IMAGES, VIDEOS, projectVideos } from '../data';
-import { VideoPlaceholder } from '../components/Illustrations';
-import { Reveal } from '../components/Reveal';
+import { Link } from 'react-router-dom';
+import { pillars, VIDEOS, projectVideos } from '../data';
 
-function ProjectsPage() {
+export default function ProjectsPage() {
   return (
-    <div className="page">
-      <section className="section page-intro project-page-intro">
+    <div className="k-page k-inner">
+      <section className="k-page-heading">
         <h1>Student projects</h1>
+        <p>Watch games and stories built by young creators in KIDEX classes.</p>
       </section>
-
-      <Reveal>
-        <section className="section">
-          <div className="section-heading center">
-            <span className="eyebrow">Watch</span>
-            <h2>See a Class in Action</h2>
-          </div>
-          <VideoPlaceholder label="Eid Special showcase" image={IMAGES.videoThumb} src={VIDEOS.eidSpecial} />
-        </section>
-      </Reveal>
-
-      <Reveal>
-        <section className="section project-grid">
-          {projectVideos.map((projectVideo) => {
-            const pillarLabel = pillars.find((p) => p.key === projectVideo.pillar)?.label ?? projectVideo.pillar;
-
-            return (
-              <article className="project-card project-card--video" key={projectVideo.id}>
-                <div className={`project-thumb pillar-${projectVideo.pillar}`}>
-                  <video
-                    className="project-thumb-video"
-                    src={projectVideo.video}
-                    poster={IMAGES.videoThumb}
-                    controls
-                    playsInline
-                    preload="none"
-                    aria-label={projectVideo.title}
-                  />
-                  <span className="project-badge">{pillarLabel}</span>
-                </div>
-
-                <h2>{projectVideo.title}</h2>
-                <p className="project-description">{projectVideo.description}</p>
-              </article>
-            );
-          })}
-        </section>
-      </Reveal>
+      <div className="k-project-grid">
+        {projectVideos.map(project => (
+          <article className="k-project-tile" id={project.id} key={project.id}>
+            <video src={project.video} poster={project.poster} controls playsInline preload="none" aria-label={project.title} />
+            <div className="k-project-copy">
+              <p className="k-label">{pillars.find(pillar => pillar.key === project.pillar)?.label}</p>
+              <h2>{project.title}</h2>
+              <p>{project.description}</p>
+            </div>
+          </article>
+        ))}
+      </div>
+      <section className="k-showcase" aria-labelledby="showcase-title">
+        <div><h2 id="showcase-title">Watch a class in action</h2><p>See what a KIDEX class looks like before booking a trial.</p><Link className="k-text-link" to="/services">Explore programs <span className="k-arrow" aria-hidden="true" /></Link></div>
+        <video src={VIDEOS.demo} poster="/images/projects/demo.webp" controls playsInline preload="none" aria-label="KIDEX class demo" />
+      </section>
+      <section className="k-showcase" aria-labelledby="eid-title">
+        <h2 id="eid-title">Eid Special showcase</h2>
+        <video src={VIDEOS.eidSpecial} poster="/images/projects/eid-special.webp" controls playsInline preload="none" aria-label="Eid Special showcase" />
+      </section>
     </div>
   );
 }
-
-export default ProjectsPage;

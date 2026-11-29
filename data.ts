@@ -42,7 +42,7 @@ export const CONTACT = {
 
 export const navLinks = [
   { label: 'Home', to: '/' },
-  { label: 'Services', to: '/services' },
+  { label: 'Programs', to: '/services' },
   { label: 'Projects', to: '/projects' },
   { label: 'For schools', to: '/demo' },
   { label: 'Contact', to: '/contact' },
@@ -163,6 +163,7 @@ export interface ProjectVideo {
   pillar: Pillar;
   description: string;
   video: string;
+  poster: string;
 }
 
 export const projectVideos: ProjectVideo[] = [
@@ -172,6 +173,7 @@ export const projectVideos: ProjectVideo[] = [
     pillar: 'coding',
     description: 'A fast reflex game where kids move the catcher to score points.',
     video: VIDEOS.catchGame,
+    poster: '/images/projects/catch-game.webp',
   },
   {
     id: 'dino-game-video',
@@ -179,6 +181,7 @@ export const projectVideos: ProjectVideo[] = [
     pillar: 'coding',
     description: 'An endless runner with jumps, obstacles, and level timing.',
     video: VIDEOS.dinoGame,
+    poster: '/images/projects/dino-game.webp',
   },
   {
     id: 'time-traveller-video',
@@ -186,6 +189,7 @@ export const projectVideos: ProjectVideo[] = [
     pillar: 'adaptive',
     description: 'A story-based adventure through different eras and mini challenges.',
     video: VIDEOS.timeTraveller,
+    poster: '/images/projects/time-traveller.webp',
   },
 ];
 

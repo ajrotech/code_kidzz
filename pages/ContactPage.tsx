@@ -29,12 +29,12 @@ export default function ContactPage() {
   }
 
   return (
-    <div className="page">
-      <section className="section page-intro">
+    <div className="k-page k-inner">
+      <section className="k-page-heading">
         <h1>Contact {CONTACT.brand}</h1>
         <p>Ask about classes, schedules, or a trial session.</p>
       </section>
-      <section className="section contact-layout">
+      <section className="k-contact-grid">
         {status === 'done' ? <div className="form-card" role="status"><h2>Message received</h2><p>We’ll reply to the email you provided.</p></div> :
           <form className="form-card" onSubmit={submit} aria-busy={status === 'sending'} onChange={() => { requestId.current = null; }}>
             <label>Your name <input name="contactName" autoComplete="name" required maxLength={100} /></label>
@@ -43,7 +43,7 @@ export default function ContactPage() {
             {error && <p className="status-message error" role="alert">{error}</p>}
             <button className="primary-btn" type="submit" disabled={status === 'sending'}>{status === 'sending' ? 'Sending…' : 'Send message'}</button>
           </form>}
-        <aside className="sidebar-card">
+        <aside className="sidebar-card k-contact-aside">
           <h2>For schools</h2>
           <p>Interested in a STEM program for your school?</p>
           <Link className="secondary-btn" to="/demo">Request a school demo</Link>

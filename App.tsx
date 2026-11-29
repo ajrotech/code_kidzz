@@ -56,11 +56,11 @@ function ScrollToTop() {
     if (hash) {
       const el = document.getElementById(hash.slice(1));
       if (el) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        el.scrollIntoView({ behavior: 'instant', block: 'start' });
         return;
       }
     }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: 'instant' });
   }, [pathname, hash]);
   return null;
 }
@@ -84,7 +84,7 @@ function AppShell() {
   const socialEntries = Object.entries(CONTACT.social).filter(([, href]) => href && href !== '#');
 
   return (
-    <div className="app-shell">
+    <div className="app-shell kidex-shell">
       <ScrollToTop />
       <a className="skip-link" href="#main-content">Skip to content</a>
       <header className="site-header" ref={header} onKeyDown={(event) => {
@@ -99,7 +99,7 @@ function AppShell() {
         </Link>
 
         <div className="header-actions">
-          <Link className="primary-btn header-cta" to="/enroll">Book a trial</Link>
+          <Link className="primary-btn header-cta" to="/enroll">Free trial <span className="k-arrow" aria-hidden="true" /></Link>
           <button ref={menuButton} type="button" className="menu-toggle" aria-label={menuOpen ? 'Close menu' : 'Open menu'}
             aria-controls="primary-navigation" aria-expanded={menuOpen}
             onClick={() => setMenuOpen((open) => !open)}>
@@ -145,7 +145,7 @@ function AppShell() {
             <img src="/logo.svg" alt={`${CONTACT.brand} logo`} className="footer-logo" />
             <div>
               <h3>{CONTACT.brand}</h3>
-              <p>{CONTACT.tagline}</p>
+              <p>Hands-on coding, AI and robotics for ages 6–16.</p>
             </div>
           </div>
 
@@ -159,7 +159,8 @@ function AppShell() {
         </div>
 
         <div className="footer-bottom">
-          <p className="footer-copyright">© {new Date().getFullYear()} {CONTACT.brand}. All rights reserved.</p>
+          <p className="footer-copyright">© {new Date().getFullYear()} {CONTACT.brand}</p>
+          <Link className="footer-link" to="/admin">Staff sign-in</Link>
           {socialEntries.length > 0 && (
             <div className="footer-social">
               {socialEntries.map(([label, href]) => (
