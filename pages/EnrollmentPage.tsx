@@ -1,3 +1,4 @@
+import KidexIcon from '../components/KidexIcon';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { courses } from '../data';
@@ -64,7 +65,8 @@ function EnrollmentForm({ initialCourseId }: { initialCourseId: string }) {
   return (
     <section className="k-page k-inner k-form-layout enrollment-layout-new">
       <div className="trial-intro k-form-aside">
-        <Link className="back-link" to="/services">← Explore programs</Link>
+        <Link className="back-link" to="/services"><KidexIcon name="left" /> Explore programs</Link>
+        <span className="k-emblem"><KidexIcon name="calendar" /></span>
         <h1>Book a free trial class</h1>
         <p>Choose a program and tell us a little about your child. We’ll contact you to arrange a class time.</p>
         <dl className="trial-details">

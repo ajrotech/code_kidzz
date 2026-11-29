@@ -1,3 +1,4 @@
+import KidexIcon from '../components/KidexIcon';
 import { FormEvent, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { pillars } from '../data';
@@ -50,6 +51,7 @@ function DemoPage() {
       <section className="k-form-layout k-school-form">
         <div className="k-form-aside">
           <div>
+            <span className="k-emblem"><KidexIcon name="school" /></span>
             <p className="k-label">For schools</p>
             <h1>Bring hands-on STEM to your school</h1>
             <p>Request a walkthrough to see how KIDEX classes and workshops could fit your school.</p>

@@ -1,3 +1,4 @@
+import KidexIcon from '../components/KidexIcon';
 import { Link } from 'react-router-dom';
 import { pillars, VIDEOS, projectVideos } from '../data';
 
@@ -21,7 +22,7 @@ export default function ProjectsPage() {
         ))}
       </div>
       <section className="k-showcase" aria-labelledby="showcase-title">
-        <div><h2 id="showcase-title">Watch a class in action</h2><p>See what a KIDEX class looks like before booking a trial.</p><Link className="k-text-link" to="/services">Explore programs <span className="k-arrow" aria-hidden="true" /></Link></div>
+        <div><h2 id="showcase-title">Watch a class in action</h2><p>See what a KIDEX class looks like before booking a trial.</p><Link className="k-text-link" to="/services">Explore programs <KidexIcon name="arrow" /></Link></div>
         <video src={VIDEOS.demo} poster="/images/projects/demo.webp" controls playsInline preload="none" aria-label="KIDEX class demo" />
       </section>
       <section className="k-showcase" aria-labelledby="eid-title">

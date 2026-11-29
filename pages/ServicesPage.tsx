@@ -1,3 +1,4 @@
+import KidexIcon from '../components/KidexIcon';
 import { useSearchParams, Link } from 'react-router-dom';
 import ProgramCard from '../components/ProgramCard';
 import { courses } from '../data';
@@ -45,7 +46,7 @@ export default function ServicesPage() {
       </section>
       <section className="k-final">
         <div><h2>Choosing a first class?</h2><p>Tell us your child’s age and interests. We can help you find a starting point.</p></div>
-        <Link className="primary-btn" to="/contact">Contact us <span className="k-arrow" aria-hidden="true" /></Link>
+        <Link className="primary-btn" to="/contact">Contact us <KidexIcon name="arrow" /></Link>
       </section>
     </div>
   );

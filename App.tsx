@@ -1,3 +1,4 @@
+import KidexIcon from './components/KidexIcon';
 import { Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { Component, ErrorInfo, ReactNode, Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { navLinks, CONTACT } from './data';
@@ -99,7 +100,7 @@ function AppShell() {
         </Link>
 
         <div className="header-actions">
-          <Link className="primary-btn header-cta" to="/enroll">Free trial <span className="k-arrow" aria-hidden="true" /></Link>
+          <Link className="primary-btn header-cta" to="/enroll">Free trial <KidexIcon name="arrow" /></Link>
           <button ref={menuButton} type="button" className="menu-toggle" aria-label={menuOpen ? 'Close menu' : 'Open menu'}
             aria-controls="primary-navigation" aria-expanded={menuOpen}
             onClick={() => setMenuOpen((open) => !open)}>
