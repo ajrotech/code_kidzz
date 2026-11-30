@@ -26,9 +26,9 @@ export default function ProgramCard({ course, details = false }: { course: Cours
         <Link
           className="k-text-link"
           to={`/enroll?course=${course.id}`}
-          aria-label={`Book a trial for ${course.title}`}
+          aria-label={`Request a trial for ${course.title}`}
         >
-          Book a trial <KidexIcon name="arrow" />
+          Request a trial <KidexIcon name="arrow" />
         </Link>
       </div>
     </article>

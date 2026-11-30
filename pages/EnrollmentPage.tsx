@@ -67,7 +67,7 @@ function EnrollmentForm({ initialCourseId }: { initialCourseId: string }) {
       <div className="trial-intro k-form-aside">
         <Link className="back-link" to="/services"><KidexIcon name="left" /> Explore programs</Link>
         <span className="k-emblem"><KidexIcon name="calendar" /></span>
-        <h1>Book a free trial class</h1>
+        <h1>Request a free trial class</h1>
         <p>Choose a program and tell us a little about your child. We’ll contact you to arrange a class time.</p>
         <dl className="trial-details">
           <div><dt>Ages</dt><dd>6–16 years</dd></div>
@@ -78,7 +78,7 @@ function EnrollmentForm({ initialCourseId }: { initialCourseId: string }) {
       {status === 'done' ? (
         <div className="form-card trial-card" role="status">
           <h2 tabIndex={-1} ref={confirmationHeading}>Trial request received</h2>
-          <p>We’ll use the contact details you provided to arrange a class.</p>
+          <p>We’ll contact you to arrange a class time.</p>
           <Link className="secondary-btn" to="/services">Explore programs</Link>
         </div>
       ) : (
@@ -105,7 +105,7 @@ function EnrollmentForm({ initialCourseId }: { initialCourseId: string }) {
                 </select>{fieldError('courseId')}
               </label>
             </div>
-            {course && <p className="course-selection">{course.title} · Ages {course.ages} · {course.duration}</p>}
+            {course && <p className="course-selection">{course.title} · Ages {course.ages.replace('-', '–')} · {course.duration}</p>}
             <label className="guardian-consent">
               <input {...field('guardianConsent')} type="checkbox" required />
               <span><span id="label-guardianConsent">I’m the parent or guardian and agree that KIDEX may use these details to contact me about this class.</span>{fieldError('guardianConsent')}</span>

@@ -12,7 +12,7 @@ export default function HomePage() {
           <h1 id="home-title">Big ideas.<br /><span>Built by kids.</span></h1>
           <p className="k-hero-description">Build a game, train an AI model, or bring a robot to life. Hands-on classes help kids learn by making something of their own.</p>
           <div className="k-actions">
-            <Link className="primary-btn" to="/enroll">Book a free trial <KidexIcon name="arrow" /></Link>
+            <Link className="primary-btn" to="/enroll">Request a free trial <KidexIcon name="arrow" /></Link>
             <Link className="secondary-btn" to="/services">Explore programs</Link>
           </div>
           <ul className="k-hero-note" aria-label="Class features">
@@ -35,6 +35,17 @@ export default function HomePage() {
         <div className="k-program-grid">
           {courses.map(course => <ProgramCard key={course.id} course={course} />)}
         </div>
+      </section>
+
+      <section className="k-section" aria-labelledby="trial-steps-title">
+        <div className="k-section-head">
+          <h2 id="trial-steps-title">How a free trial works</h2>
+        </div>
+        <ol className="k-trial-steps">
+          <li><KidexIcon name="spark" /><div><h3>Choose a program</h3><p>Compare age ranges and see what your child will build.</p></div></li>
+          <li><KidexIcon name="calendar" /><div><h3>Request a trial</h3><p>A parent or guardian sends a short request. KIDEX contacts you to arrange a class time.</p></div></li>
+          <li><KidexIcon name="video" /><div><h3>Join a live class</h3><p>Your child tries a hands-on activity with guidance from an instructor.</p></div></li>
+        </ol>
       </section>
 
       <section className="k-section" aria-labelledby="projects-heading">
@@ -69,7 +80,7 @@ export default function HomePage() {
 
       <section className="k-final" aria-labelledby="next-heading">
         <div><span className="k-emblem"><KidexIcon name="calendar" /></span><h2 id="next-heading">Start with a free class</h2><p>Tell us what your child is interested in and we’ll help you choose a trial.</p></div>
-        <Link className="primary-btn" to="/enroll">Book a free trial <KidexIcon name="arrow" /></Link>
+        <Link className="primary-btn" to="/enroll">Request a free trial <KidexIcon name="arrow" /></Link>
       </section>
     </div>
   );

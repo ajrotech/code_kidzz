@@ -568,3 +568,46 @@ html { scroll-behavior: auto; }
 @media (prefers-reduced-motion: reduce) {
   .kidex-shell :is(a, button, input, select, textarea, summary) { transition: none; }
 }
+
+.k-trial-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.k-trial-steps li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: clamp(14px, 2vw, 22px);
+  border-radius: 17px;
+  background: var(--k-lavender);
+}
+
+.k-trial-steps li > .k-icon {
+  margin-top: 2px;
+  color: var(--brand-purple);
+  font-size: 1.35rem;
+}
+
+.k-trial-steps h3 { font-size: 1.2rem; text-wrap: pretty; }
+.k-trial-steps p { margin: 6px 0 0; font-size: .94rem; }
+
+.k-inquiry-fields {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+.k-inquiry-fields label { min-width: 0; }
+.k-inquiry-fields button { justify-self: start; }
+
+@media (max-width: 680px) {
+  .k-trial-steps { grid-template-columns: 1fr; gap: 9px; }
+}
